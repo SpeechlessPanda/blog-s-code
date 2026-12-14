@@ -117,7 +117,7 @@ aside: false
       descr: 适合电脑小白入门的电脑使用课程，面向信息时代的指南。
     - name: 30 TOOL
       link: https://www.30aitool.com/
-      descr: 一个资源收录网站，有很多有用 AI 无关的计算机好用工具，可以配套相应教程使用。
+      descr: 一个导航网站，有很多有用的 AI 和计算机的工具、教程和资源。
     - name: CS 自学指南
       link: https://csdiy.wiki/
       descr: 计算机自学指南，汇总国内外高质量 CS 课程。
