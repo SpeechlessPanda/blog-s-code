@@ -80,6 +80,8 @@ jobs:
         run: node tools/verify-feed.js
 
       - name: Verify AI-readable assets
+        env:
+          GH_DISCUSSION_TOKEN: ${{ secrets.GH_DISCUSSION_TOKEN }}
         # robots.txt / sitemap.xml / llms.txt / Markdown 镜像 / /ai/ / /rights/ 的产物校验：
         # 每个 URL 与 <link rel="canonical"> 一致、lastmod 非构建时间、镜像未丢正文与结构、
         # 发现链接齐全、碎碎念不泄漏。校验由主题提供，博客不再维护一份私有脚本。

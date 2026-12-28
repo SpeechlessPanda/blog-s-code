@@ -1,4 +1,2 @@
 minimumReleaseAgeExclude:
-  - hexo-theme-panda@1.2.1
-patchedDependencies:
-  hexo-theme-panda@1.2.1: patches/hexo-theme-panda@1.2.1.patch
+  - hexo-theme-panda@1.3.0

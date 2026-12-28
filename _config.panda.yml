@@ -108,6 +108,13 @@ giscus:
     data-input-position: top
     data-lang: zh-CN
 
+# 正文批注使用专用分类，不复用文章评论或碎碎念的讨论。
+annotations:
+  enable: true
+  category_id: DIC_kwDORZHPlc4DOkAA
+  category_name: Annotations
+  index_failure: fail
+
 # 加载动画
 preloader:
   enable: true
