@@ -81,12 +81,14 @@ git clone --depth 1 file:///D:/project/Panda /tmp/t && cd /tmp/t && od -An -c _c
 ## 邮件通知现状
 
 - **评论通知**：`comment-email-notify.yml`（发布仓，`discussion` + `discussion_comment`）
-- **部署通知**：`deploy-notify.yml`（发布仓，`push`）—— 替代 GitHub
-  2026-10-15 下线的仓库 push 原生邮件通知
+- **部署通知**：`deploy-notify.yml`（发布仓，`repository_dispatch` / `deploy-result`）——
+  替代 GitHub 2026-10-15 下线的仓库 push 原生邮件通知。2027-01-01 起改由源仓
+  `deploy-from-source.yml` 的 `notify` job 在 deploy job（含 Verify Pages deployment）
+  结束后用 `PAGES_DEPLOY_TOKEN` 派发，成功 / 失败 / 取消都发；失败邮件附源仓运行链接。
+  旧 `push` 触发方案已废弃：源仓构建失败时不会有 push，失败静默；且 push 早于 Pages
+  构建结果，会把失败误报成成功。
 - 两者都用 `dawidd6/action-send-mail@v22`（node24）。**v20+ 有 BREAKING CHANGE**：
   `HTTP_PROXY` 不再读取，改用 `SMTP_PROXY` 环境变量（本项目不走代理，无影响）。
-- 部署通知需要**推第二次**才会收到第一封邮件：文件由部署同步进发布仓，
-  当次部署的 push 事件发生在文件落地之前，属正常时序。
 
 ## 测试约定（两个项目通用）
 
