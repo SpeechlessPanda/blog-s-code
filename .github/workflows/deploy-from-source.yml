@@ -205,3 +205,51 @@ jobs:
           echo "::error::[pages-verify] 等待 5 分钟仍未完成,Pages 构建疑似卡死(最后状态:${STATUS:-unknown})。"
           echo "[pages-verify] 站点仍是旧版本,请检查发布仓 pages build and deployment 的运行记录。"
           exit 1
+
+  # 部署结果通知（成功/失败/取消都发）。
+  # 为什么不放在发布仓里监听 push：源仓构建失败时根本不会 push 到发布仓，通知就丢了；
+  # 而且 push 发生在 Pages 构建完成之前，会把"已推送"误报成"部署成功"。
+  # 这里等 deploy job（含 Verify Pages deployment）真正结束后，用 repository_dispatch
+  # 把真实结果交给发布仓的 deploy-notify.yml 发送（SMTP secrets 只存在于发布仓）。
+  notify:
+    needs: deploy
+    # deploy 被跳过（发布仓里的同名副本）时不发；其余结果都发
+    if: always() && needs.deploy.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Dispatch deployment result to publish repository
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TRIGGER_EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          payload=$(jq -n \
+            --arg status "$DEPLOY_RESULT" \
+            --arg source_repo "$SOURCE_REPO" \
+            --arg source_sha "$SOURCE_SHA" \
+            --arg run_id "$SOURCE_RUN_ID" \
+            --arg run_url "$SOURCE_RUN_URL" \
+            --arg trigger "$TRIGGER_EVENT" \
+            --arg ref_name "$REF_NAME" \
+            '{
+              event_type: "deploy-result",
+              client_payload: {
+                status: $status,
+                source_repo: $source_repo,
+                source_sha: $source_sha,
+                run_id: $run_id,
+                run_url: $run_url,
+                trigger: $trigger,
+                ref_name: $ref_name
+              }
+            }')
+          echo "$payload" | jq -c .
+          printf '%s' "$payload" | gh api repos/SpeechlessPanda/SpeechlessPanda.github.io/dispatches --method POST --input -
